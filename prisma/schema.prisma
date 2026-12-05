@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Apartment {
+  id          String          @id @default(cuid())
+  name        String
+  address     String?
+  description String?
+  deposit     Decimal?        @db.Decimal(12, 2)
+  monthly     Decimal         @db.Decimal(12, 2)
+  latitude    Float?
+  longitude   Float?
+  surcharges  Surcharge[]
+  bedspaces   BedspaceOption[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([latitude, longitude])
+}
+
+model Surcharge {
+  id          String    @id @default(cuid())
+  apartmentId String
+  months      Int
+  amount      Decimal   @db.Decimal(12, 2)
+  label       String?
+  apartment   Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+}
+
+model BedspaceOption {
+  id          String    @id @default(cuid())
+  apartmentId String
+  name        String
+  capacity    Int?
+  monthly     Decimal   @db.Decimal(12, 2)
+  deposit     Decimal?  @db.Decimal(12, 2)
+  apartment   Apartment @relation(fields: [apartmentId], references: [id], onDelete: Cascade)
+}
