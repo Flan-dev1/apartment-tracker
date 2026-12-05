@@ -38,7 +38,7 @@ export default function Home() {
     catch(err){setError(err instanceof Error?err.message:"Something went wrong.");} finally{setBusy(false);}
   }
   async function remove(a:Apartment){if(!confirm("Delete "+a.name+"? This cannot be undone."))return;const r=await fetch("/api/apartments/"+a.id,{method:"DELETE"});if(r.ok){if(selected===a.id)setSelected(null);await load();}}
-  const set = (key:keyof typeof blank,value:any)=>setForm(old=>({...old,[key]:value}));
+  function set<K extends keyof typeof blank>(key: K, value: (typeof blank)[K]) {\n    setForm(old => ({ ...old, [key]: value }));\n  }
   return <main className="shell">
     <header className="topbar"><div><div className="brand">stay<span>finder</span></div><div className="eyebrow">Personal apartment tracker</div></div><button className="btn" onClick={openNew}>＋ Add apartment</button></header>
     <div><div className="eyebrow">Rental shortlist</div><h1>Find your next place.</h1><p className="sub">Compare monthly costs, deposits, bedspace options, and locations in one view.</p></div>

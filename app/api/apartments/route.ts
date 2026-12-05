@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
@@ -15,10 +16,21 @@ const schema = z.object({
 });
 
 const include = { surcharges: true, bedspaces: true } as const;
-const serialize = (a: any) => ({
-  ...a, monthly: Number(a.monthly), deposit: a.deposit === null ? null : Number(a.deposit),
-  surcharges: a.surcharges.map((s: any) => ({ ...s, amount: Number(s.amount) })),
-  bedspaces: a.bedspaces.map((b: any) => ({ ...b, monthly: Number(b.monthly), deposit: b.deposit === null ? null : Number(b.deposit) }))
+type ApartmentWithRelations = Prisma.ApartmentGetPayload<{ include: typeof include }>;
+
+const serialize = (apartment: ApartmentWithRelations) => ({
+  ...apartment,
+  monthly: Number(apartment.monthly),
+  deposit: apartment.deposit === null ? null : Number(apartment.deposit),
+  surcharges: apartment.surcharges.map(surcharge => ({
+    ...surcharge,
+    amount: Number(surcharge.amount)
+  })),
+  bedspaces: apartment.bedspaces.map(bedspace => ({
+    ...bedspace,
+    monthly: Number(bedspace.monthly),
+    deposit: bedspace.deposit === null ? null : Number(bedspace.deposit)
+  }))
 });
 
 export async function GET() {
